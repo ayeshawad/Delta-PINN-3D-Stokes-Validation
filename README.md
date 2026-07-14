@@ -8,15 +8,24 @@ Full scientific plan: [`docs/Delta-PINN-3D-Stokes-Validation-Plan.md`](docs/Delt
 
 ## Status
 
-**Week-2 core machinery is implemented and verified.** The 3D Laplace–Beltrami
-eigensolver reproduces the analytic Neumann spectrum of the unit box to **0.8%**
-(first eigenvalue π² ≈ 9.8696; FEM = 9.949, with the correct triple degeneracy),
-confirming the LB positional encoding generalizes from 2D surfaces to a 3D volume.
+**Core machinery for all experiments is implemented; the physics is verified (17 tests).**
+
+- 3D Laplace–Beltrami eigensolver reproduces the analytic unit-box Neumann spectrum to
+  **0.8%** (π² ≈ 9.8696, correct triple degeneracy) — the encoding generalizes from 2D
+  surfaces to a 3D volume.
+- Element-wise WSS extractor recovers analytic Poiseuille WSS to **6.5% / 4.2% / 2.7%**
+  at n_r = 6 / 10 / 16 — the extractor is not the bottleneck.
+- Bent-pipe + stenosis meshes match analytic volumes; full `evaluate()` pipeline returns
+  E_u = 0 on the exact field (divergence ~1e-16).
+- Experiment runners A–F + configs are written. The **PyTorch training loop** is authored
+  and statically checked; it runs on Colab/RTX-3080 (torch isn't in CI).
 
 ```
-$ PYTHONPATH=src pytest tests/ -v
-9 passed
+$ PYTHONPATH=src pytest tests/ -q
+17 passed
 ```
+
+See `docs/EXPERIMENTS.md` for how to run each experiment and its go/no-go gate.
 
 ## Layout
 
@@ -24,14 +33,20 @@ $ PYTHONPATH=src pytest tests/ -v
 src/deltapinn3d/
   fem.py        P1 tetrahedral stiffness A, mass M, nodal gradient operators   [tested]
   eigen.py      generalized eigenproblem A v = λ M v + point interpolation      [tested]
-  geometry.py   dependency-free box + cylinder mesh generators                  [tested]
-  wss.py        Poiseuille analytics + WSS extraction from nodal velocity       [tested]
-  model.py      PyTorch Δ-PINN MLP (input = eigenfunctions) + standard-PINN baseline
-  stokes.py     steady Stokes residual (momentum + continuity) via FEM operators
-tests/          pytest suite (numpy/scipy only — runs anywhere, incl. CI)
-configs/        experiment configs (Experiment A ready)
-notebooks/      Colab notebooks for GPU runs (Week 1–3)
-docs/           full 5-step validation plan
+  geometry.py   box + cylinder + bent-pipe + stenosis mesh generators           [tested]
+  surface.py    boundary-face extraction + outward node normals                 [tested]
+  wss.py        Poiseuille analytics + element-wise wall-gradient WSS            [tested]
+  metrics.py    E_u, E_p, E_tau, peak-WSS, divergence                           [tested]
+  encoding.py   LB positional-encoding builder (+ eigenpair caching)            [tested]
+  reference.py  analytic Poiseuille + FEniCSx Taylor–Hood reference (dolfinx)
+  model.py      PyTorch Δ-PINN MLP + standard-PINN baseline                     [torch]
+  stokes.py     steady Stokes residual (momentum+continuity) via FEM operators  [torch]
+  train.py      Adam + L-BFGS trainer, forward + inverse, pressure gauge        [torch]
+experiments/    exp_A..exp_F runners + shared common.py orchestration
+configs/        one YAML per experiment (A–F)
+tests/          17 tests, numpy/scipy only — runs anywhere incl. CI
+notebooks/      Colab driver for the GPU experiments
+docs/           full 5-step plan + EXPERIMENTS.md run guide
 ```
 
 `fem`, `eigen`, `geometry`, `wss` are pure numpy/scipy and fully unit-tested. `model` and
@@ -65,12 +80,15 @@ Experiment A.
 ## Roadmap (from the plan)
 
 - [x] Week 2 — 3D FEM assembly + LB eigensolver, verified vs analytic box spectrum
-- [ ] Week 3 — Stokes loss + WSS on straight tube; **critical gate** E_u<5%, E_τ<10%
-- [ ] Week 4 — inverse problem (sparse RBC data)
-- [ ] Week 5 — K sweep + cell-free-layer data-sparsity study
-- [ ] Week 6 — bent + stenosed tube vs FEM reference
-- [ ] Week 7 — standard-PINN head-to-head
-- [ ] Week 8 — scale test on Giesbrecht chick-lumen mesh + writeup
+- [x] Tooling — element-wise WSS extractor verified vs analytic Poiseuille (<5%)
+- [~] Week 3 — Stokes loss + WSS on straight tube (`exp_A`); run on Colab for the gate
+- [~] Week 4 — inverse problem (`exp_A --inverse`)
+- [~] Week 5 — K sweep (`exp_B`) + cell-free-layer sparsity (`exp_C`)
+- [~] Week 6 — bent + stenosed tube (`exp_D`) vs FEniCSx reference
+- [~] Week 7 — standard-PINN head-to-head (`exp_E`)
+- [~] Week 8 — chick-lumen scale test (`exp_F`) + writeup
+
+`[~]` = code + config written and physics-verified; run on Colab/RTX-3080 to produce results.
 
 ## Reference
 

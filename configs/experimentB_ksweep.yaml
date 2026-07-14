@@ -1,0 +1,12 @@
+# Experiment B — eigenfunction-count (K) sensitivity (Week 5).
+experiment: B_ksweep
+geometry: {type: cylinder, radius: 1.0, length: 5.0, n_r: 6, n_theta: 16, n_z: 20}
+physics: {mu: 1.0, pressure_gradient_G: 2.0, flow_axis: 2}
+eigen: {K: 40, standardize: true}          # K overridden by the sweep
+model: {hidden: 64, depth: 4}
+train: {lr: 1.0e-3, epochs: 8000, lbfgs_finetune: true}
+loss_weights: {pde: 1.0, bc: 10.0, data: 1.0, div: 1.0, gauge: 1.0}
+sweep:
+  K_values: [5, 10, 20, 30, 40, 60, 80, 120]
+  seeds: [0, 1, 2]
+gates: {E_u_max: 0.05, E_tau_max: 0.10}

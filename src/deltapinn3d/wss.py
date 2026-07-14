@@ -23,6 +23,40 @@ def poiseuille_wss(R, G):
     return G * R / 2.0
 
 
+def extract_wss_elementwise(nodes, tets, velocity_nodal, mu, wall_mask):
+    """Accurate wall shear stress from the WALL-ADJACENT element gradient (per wall face).
+
+    For each boundary face lying on the wall (all 3 nodes flagged), use its parent
+    tetrahedron's exact P1 velocity gradient and the face's outward normal. This
+    avoids the smearing/underestimation of the nodal-averaged gradient and is the
+    standard CFD way to evaluate a wall gradient.
+
+    Returns (tau (n_wall_faces,), centroids (n_wall_faces,3)).
+    """
+    from . import fem, surface
+    tau, cen = [], []
+    for fn, opp in surface.boundary_faces(tets):
+        fn = list(fn)
+        if not np.all(wall_mask[fn]):          # keep only lateral-wall faces
+            continue
+        tet = np.array(fn + [opp])
+        coords = nodes[tet]
+        grads, _ = fem._element_gradients(coords)      # (4,3): ∇N_a
+        V = velocity_nodal[tet]                          # (4,3)
+        grad_u = V.T @ grads                             # (3,3): ∂u_i/∂x_j
+        S = mu * (grad_u + grad_u.T)
+        p = nodes[fn]
+        nrm = np.cross(p[1] - p[0], p[2] - p[0])
+        if np.dot(nrm, p.mean(0) - nodes[opp]) < 0:
+            nrm = -nrm
+        nrm = nrm / (np.linalg.norm(nrm) + 1e-30)
+        t = S @ nrm
+        t_tan = t - (t @ nrm) * nrm
+        tau.append(np.linalg.norm(t_tan))
+        cen.append(coords.mean(0))
+    return np.array(tau), np.array(cen)
+
+
 def extract_wss(velocity_nodal, Gx, Gy, Gz, wall_nodes, wall_normals, mu):
     """Tangential viscous WSS at wall nodes.
 

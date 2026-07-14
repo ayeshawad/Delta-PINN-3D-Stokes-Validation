@@ -1,0 +1,18 @@
+# Experiment D — stenosed tube / peak-WSS hotspot (Week 6). Needs FEniCSx reference.
+experiment: D_stenosis
+geometry:
+  type: stenosis
+  radius: 1.0
+  length: 6.0
+  throat_frac: 0.5      # 50% radius reduction at the throat
+  throat_width: 2.0
+  n_r: 8
+  n_theta: 20
+  n_z: 48
+physics: {mu: 1.0, pressure_gradient_G: 2.0, flow_axis: 2}
+eigen: {K: 60, standardize: true}
+model: {hidden: 96, depth: 5}
+train: {lr: 1.0e-3, epochs: 20000, lbfgs_finetune: true}
+loss_weights: {pde: 1.0, bc: 10.0, data: 1.0, div: 1.0, gauge: 1.0}
+# reference: {npz: outputs/ref_stenosis.npz}
+gates: {E_u_max: 0.10, E_tau_max: 0.15}

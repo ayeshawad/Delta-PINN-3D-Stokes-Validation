@@ -1,0 +1,12 @@
+# Experiment F — chick-lumen scale test (Week 8). PIPELINE test, no accuracy claim.
+# Download the Giesbrecht et al. tetrahedral mesh from UNC Dataverse and set path below.
+experiment: F_chick_scale
+geometry:
+  type: mesh_file
+  path: data/chick_lumen_HH16.msh      # <-- set to your downloaded mesh
+physics: {mu: 1.0, pressure_gradient_G: 1.0, flow_axis: 2}
+eigen: {K: 80, standardize: true}
+model: {hidden: 96, depth: 5}
+train: {lr: 1.0e-3, epochs: 5000, lbfgs_finetune: false}
+loss_weights: {pde: 1.0, bc: 10.0, data: 1.0, div: 1.0, gauge: 1.0}
+# no gates — scalability/plausibility only
