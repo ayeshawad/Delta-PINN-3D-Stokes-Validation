@@ -1,0 +1,11 @@
+# Google Colab Pro. Torch is preinstalled on Colab GPU runtimes.
+# FEniCSx on Colab: install dolfinx via the fem-on-colab bootstrap (see notebook cell),
+# NOT via pip here. These are the pure-python deps that pip-install cleanly on Colab.
+numpy
+scipy
+meshio
+gmsh
+pyyaml
+tqdm
+matplotlib
+pyvista

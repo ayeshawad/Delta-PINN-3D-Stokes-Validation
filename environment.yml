@@ -1,0 +1,25 @@
+# Local development environment (RTX 3080 laptop).
+# FEniCSx (dolfinx) is easiest via conda-forge. PyTorch with CUDA for the network.
+# Create with:  conda env create -f environment.yml  &&  conda activate deltapinn3d
+name: deltapinn3d
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.11
+  - fenics-dolfinx=0.8.*      # FEM assembly + SLEPc eigensolver on big meshes
+  - petsc
+  - slepc
+  - python-gmsh              # meshing (cylinders, bends, stenoses, import Giesbrecht mesh)
+  - meshio
+  - numpy
+  - scipy
+  - matplotlib
+  - pyvista                  # 3D visualization of fields / WSS maps
+  - pytest
+  - pyyaml
+  - tqdm
+  - pip
+  - pip:
+      - torch                # if CUDA wheel needed, install per pytorch.org selector instead

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+env/
+
+# data / meshes / outputs (keep the repo light; store big meshes with git-lfs or externally)
+*.msh
+*.vtu
+*.vtk
+*.xdmf
+*.h5
+*.npz
+outputs/
+results/
+runs/
+wandb/
+
+# OS
+.DS_Store

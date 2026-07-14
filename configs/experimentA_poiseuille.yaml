@@ -1,0 +1,33 @@
+# Experiment A — Poiseuille proof of concept (see docs/ plan, Step 3 / Week 3 gate).
+experiment: A_poiseuille
+geometry:
+  type: cylinder
+  radius: 1.0
+  length: 5.0
+  # production: replace with a gmsh mesh path
+  mesh: null
+physics:
+  mu: 1.0
+  pressure_gradient_G: 2.0     # G = -dP/dz ; analytic WSS = G*R/2 = 1.0
+eigen:
+  K: 40                        # positional-encoding dimension (sweep in Experiment B)
+  drop_constant: true
+model:
+  hidden: 64
+  depth: 4
+  activation: tanh
+train:
+  optimizer: adam
+  lr: 1.0e-3
+  epochs: 20000
+  lbfgs_finetune: true
+  seed: 0
+loss_weights:
+  w_pde: 1.0
+  w_bc: 10.0
+  w_data: 1.0
+  w_div: 1.0
+mode: forward                  # forward (no data) | inverse (sparse RBC data)
+gates:                         # go/no-go criteria
+  E_u_max: 0.05
+  E_tau_max: 0.10
